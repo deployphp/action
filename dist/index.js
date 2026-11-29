@@ -36693,7 +36693,10 @@ async function dep() {
 		}
 		if (version === "" || version === void 0) throw new Error("Deployer binary not found. Please specify deployer-binary or deployer-version.");
 		version = version.replace(/^v/, "");
-		const manifest = JSON.parse((await $`curl -L https://deployer.org/manifest.json`).stdout);
+		await $`curl -L --output manifest.json https://deployer.org/manifest.json`;
+		const manifestContent = fs.readFileSync("manifest.json", "utf8");
+		const manifest = JSON.parse(manifestContent);
+		fs.unlinkSync("manifest.json");
 		let url;
 		for (const asset of manifest) if (asset.version === version) {
 			url = asset.url;
