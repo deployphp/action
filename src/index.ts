@@ -130,7 +130,9 @@ async function dep(): Promise<void> {
     bin = 'deployer.phar'
   }
 
-  const cmd = core.getInput('dep').split(' ')
+  const rawDepInput = core.getInput('dep').trim()
+  // Split by whitespace while respecting double and single quotes
+  const cmd = rawDepInput.match(/(?:[^\s'"]+|"[^"]*"|'[^']*')+/g)?.map(arg => arg.replace(/^(['"])(.*)\1$/, '$2')) || [rawDepInput]
   const recipeArgs: string[] = []
   const recipeInput = core.getInput('recipe')
   if (recipeInput !== '') {
@@ -164,6 +166,6 @@ async function dep(): Promise<void> {
   try {
     await $`${phpBin} ${bin} ${cmd} ${recipeArgs} --no-interaction ${ansi} ${verbosityArgs} ${options}`
   } catch (err) {
-    core.setFailed(`Failed: dep ${cmd}`)
+    core.setFailed(`Failed: dep ${rawDepInput}`)
   }
 }
